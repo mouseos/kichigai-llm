@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>変な言葉メーカー</title>
+  <meta name="description" content="一言送ると、変な言葉が返ってくる。テーマなしでも遊べます。">
+  <meta property="og:title" content="変な言葉メーカー">
+  <meta property="og:description" content="一言送ると、変な言葉が返ってくる。">
+  <meta property="og:url" content="https://mouseos.github.io/kichigai-llm/">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <h1>変な言葉メーカー</h1>
+    <form id="generator">
+      <label for="theme">テーマ（任意）</label>
+      <div class="input-row">
+        <input id="theme" maxlength="120" placeholder="こんにちは" autocomplete="off">
+        <button id="generate" type="submit" disabled>ランダム生成</button>
+      </div>
+    </form>
+    <p id="status" role="status">モデルを読み込み中…</p>
+    <section class="result" aria-label="生成結果">
+      <p id="result" aria-live="polite"></p>
+      <div class="result-actions">
+        <button id="share" type="button" hidden>共有する</button>
+      </div>
+    </section>
+  </main>
+  <script src="./app.mjs" type="module"></script>
+</body>
+</html>

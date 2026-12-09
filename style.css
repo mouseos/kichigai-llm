@@ -1,0 +1,87 @@
+:root {
+  color-scheme: light;
+  --paper: #f6f4ec;
+  --ink: #24251e;
+  --quiet: #626354;
+  --rule: #b4b3a5;
+  --accent: #923b2b;
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+main {
+  width: min(100% - 2.5rem, 37rem);
+  margin: clamp(3rem, 12vh, 8rem) auto 3rem;
+}
+
+h1 {
+  margin: 0 0 2.1rem;
+  font: 700 clamp(1.95rem, 7vw, 3.45rem)/1.13 "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
+  letter-spacing: -.065em;
+}
+
+label {
+  display: block;
+  margin: 0 0 .5rem;
+  color: var(--quiet);
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .45rem;
+}
+
+input, button {
+  min-height: 46px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  padding: .55rem .8rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+}
+
+input { min-width: 0; background: #fbfaf5; }
+input::placeholder { color: #6c6d61; }
+button { white-space: nowrap; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--ink); }
+button:disabled { opacity: .65; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+#generate {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fffaf3;
+  font-weight: 700;
+}
+
+#status {
+  min-height: 1.3em;
+  margin: .55rem 0 .45rem;
+  color: var(--quiet);
+  font-size: .8rem;
+}
+
+.result { border-top: 1px solid var(--rule); }
+#result {
+  min-height: 3.3em;
+  margin: 1rem 0 .65rem;
+  font: 600 clamp(1.4rem, 4.5vw, 2.05rem)/1.5 "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.result-actions { display: flex; justify-content: flex-end; }
+#share { font-size: .86rem; }
+
+@media (max-width: 350px) {
+  main { width: calc(100% - 1.5rem); }
+  input, button { padding-inline: .5rem; }
+}
