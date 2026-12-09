@@ -6,17 +6,16 @@ import { twitterShare } from "./share.mjs?v=2";
 const form = document.querySelector("#generator");
 const input = document.querySelector("#theme");
 const generateButton = document.querySelector("#generate");
-const shareButton = document.querySelector("#share");
 const modelPicker = document.querySelector("#model");
-const speed = document.querySelector("#speed");
 const status = document.querySelector("#status");
-const output = document.querySelector("#result");
+const conversation = document.querySelector("#conversation");
+const messages = document.querySelector("#messages");
+const replyActions = document.querySelector("#reply-actions");
 const casual = ["こんにちは", "おはよう", "元気？", "うん", "ありがとう", "またね"];
 const pageURL = new URL("./", location.href).href;
 const random = () => crypto.getRandomValues(new Uint32Array(1))[0];
 let model;
 let loadId = 0;
-let outputId = 0;
 let tokenization;
 
 for (const name of models.keys()) modelPicker.add(new Option(name, name));
@@ -32,12 +31,8 @@ async function initialize() {
   const selected = modelPicker.value;
   const files = models.get(selected);
   const id = ++loadId;
-  ++outputId;
   model = null;
   generateButton.disabled = true;
-  shareButton.hidden = true;
-  output.textContent = "";
-  speed.textContent = "";
   status.textContent = `${selected}を読み込み中…`;
   try {
     const [wasm, weights, layout] = await Promise.all([
@@ -56,7 +51,7 @@ async function initialize() {
   }
 }
 
-function showSpeed(text, elapsed, id) {
+function showSpeed(text, elapsed, speed) {
   if (!tokenization) {
     tokenization = loadTokenCounter("./model/token-count.bin").catch(error => {
       tokenization = undefined;
@@ -64,51 +59,73 @@ function showSpeed(text, elapsed, id) {
     });
   }
   tokenization.then(count => {
-    if (id !== outputId) return;
     const rate = elapsed > 0 ? Math.round(1000 * count(text) / elapsed) : 0;
     speed.textContent = `${rate.toLocaleString("ja")} tok/s`;
   }).catch(() => {
-    if (id === outputId) speed.textContent = "速度を計測できませんでした";
+    speed.textContent = "速度を計測できませんでした";
   });
 }
 
+function appendMessage(speaker, text, { sent, elapsed } = {}) {
+  const message = document.createElement("li");
+  message.className = `message ${speaker}`;
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  const name = document.createElement("span");
+  name.className = "sr-only";
+  name.textContent = speaker === "user" ? "私：" : "キチガイAI：";
+  const content = document.createElement("p");
+  content.className = "message-text";
+  content.textContent = text;
+  bubble.append(name, content);
+  if (speaker === "assistant") {
+    const avatar = document.createElement("span");
+    avatar.className = "avatar";
+    avatar.textContent = "🤪";
+    avatar.setAttribute("aria-hidden", "true");
+    message.append(avatar);
+    const actions = replyActions.content.cloneNode(true);
+    actions.querySelector(".share").href = twitterShare(sent, text.trim(), pageURL).href;
+    const speed = actions.querySelector(".speed");
+    bubble.append(actions);
+    showSpeed(text, elapsed, speed);
+  }
+  message.append(bubble);
+  messages.append(message);
+  conversation.scrollTop = conversation.scrollHeight;
+}
+
+function updateButton() {
+  generateButton.textContent = input.value.trim() ? "送る" : "ランダム生成";
+}
+
 modelPicker.addEventListener("change", initialize);
-input.addEventListener("input", () => {
-  generateButton.textContent = input.value.trim() ? "生成する" : "ランダム生成";
-});
+input.addEventListener("input", updateButton);
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
   if (!model || generateButton.disabled) return;
-  const id = ++outputId;
-  const theme = input.value.trim();
+  const sent = input.value.trim() || casual[random() % casual.length];
   generateButton.disabled = true;
   modelPicker.disabled = true;
-  shareButton.hidden = true;
-  speed.textContent = "";
   status.textContent = "生成中…";
+  input.value = "";
+  updateButton();
+  appendMessage("user", sent);
   // Yield the current task so the status can paint before synchronous inference.
   await new Promise(resolve => setTimeout(resolve, 0));
   try {
     const started = performance.now();
+    const prompt = chatPrompt(sent);
     let text = "";
-    let sent = "";
     for (let attempt = 0; attempt < 4 && !text.trim(); ++attempt) {
-      sent = theme || casual[random() % casual.length];
-      const prompt = chatPrompt(sent);
       const result = generateMondon(model, prompt, { seed: random(), temperature: 0.8, limit: 96 });
       text = result.text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g, "");
     }
     const elapsed = performance.now() - started;
-    output.textContent = text;
-    shareButton.hidden = !text.trim();
     status.textContent = text.trim() ? "" : "返事が空でした。もう一度どうぞ。";
-    if (text.trim()) {
-      shareButton.href = twitterShare(sent, text.trim(), pageURL).href;
-      showSpeed(text, elapsed, id);
-    }
+    if (text.trim()) appendMessage("assistant", text, { sent, elapsed });
   } catch {
-    output.textContent = "";
     status.textContent = "生成できませんでした。もう一度お試しください。";
   } finally {
     generateButton.disabled = false;

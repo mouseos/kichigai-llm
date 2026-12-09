@@ -9,43 +9,47 @@
   <meta property="og:description" content="一言送ると、変な言葉が返ってくる。">
   <meta property="og:url" content="https://mouseos.github.io/kichigai-llm/">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://mouseos.github.io/kichigai-llm/assets/ogp-mondon.png">
+  <meta property="og:image" content="https://mouseos.github.io/kichigai-llm/assets/ogp-chat.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="モンドョンョンーョンドョンョーーョンドョンョーッワョーッワョーッ">
+  <meta property="og:image:alt" content="私：こんにちは。🤪：モンドョンョンーョンドョンョーーョンドョンョーッワョーッワョーッ">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://mouseos.github.io/kichigai-llm/assets/ogp-mondon.png">
-  <meta name="twitter:image:alt" content="モンドョンョンーョンドョンョーーョンドョンョーッワョーッワョーッ">
-  <link rel="stylesheet" href="./style.css?v=3">
+  <meta name="twitter:image" content="https://mouseos.github.io/kichigai-llm/assets/ogp-chat.png">
+  <meta name="twitter:image:alt" content="私：こんにちは。🤪：モンドョンョンーョンドョンョーーョンドョンョーッワョーッワョーッ">
+  <link rel="stylesheet" href="./style.css?v=4">
 </head>
 <body>
   <main>
-    <h1>変な言葉メーカー</h1>
-    <p class="tagline">世界最速を目指すブラウザローカルLLM</p>
-    <label class="model-picker" for="model">モデル
-      <select id="model" name="model"></select>
-    </label>
+    <header>
+      <h1>変な言葉メーカー</h1>
+      <p class="tagline">世界最速を目指すブラウザローカルLLM</p>
+      <label class="model-picker" for="model">モデル
+        <select id="model" name="model"></select>
+      </label>
+    </header>
+    <section id="conversation" role="log" aria-label="会話" aria-live="polite" aria-relevant="additions" tabindex="0">
+      <ol id="messages"></ol>
+    </section>
     <form id="generator">
-      <label for="theme">テーマ（任意）</label>
+      <label class="sr-only" for="theme">メッセージ</label>
       <div class="input-row">
         <input id="theme" maxlength="120" placeholder="こんにちは" autocomplete="off">
         <button id="generate" type="submit" disabled>ランダム生成</button>
       </div>
     </form>
     <p id="status" role="status">モデルを読み込み中…</p>
-    <section class="result" aria-label="生成結果">
-      <p id="result" aria-live="polite"></p>
-      <div class="result-actions">
-        <span id="speed" aria-live="polite"></span>
-        <a id="share" target="_blank" rel="noopener noreferrer" aria-label="Twitterで共有" title="Twitterで共有" hidden>
+    <template id="reply-actions">
+      <div class="reply-actions">
+        <span class="speed"></span>
+        <a class="share" target="_blank" rel="noopener noreferrer" aria-label="Twitterで共有" title="Twitterで共有">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
             <path d="M21.543 7.104c.015.211.015.423.015.636 0 6.507-4.954 14.01-14.01 14.01v-.003A13.94 13.94 0 0 1 0 19.539a9.88 9.88 0 0 0 7.287-2.041 4.93 4.93 0 0 1-4.6-3.42 4.916 4.916 0 0 0 2.223-.084A4.926 4.926 0 0 1 .96 9.167v-.062a4.887 4.887 0 0 0 2.235.616A4.928 4.928 0 0 1 1.67 3.148 13.98 13.98 0 0 0 11.82 8.292a4.929 4.929 0 0 1 8.39-4.49 9.868 9.868 0 0 0 3.128-1.196 4.941 4.941 0 0 1-2.165 2.724A9.828 9.828 0 0 0 24 4.555a10.019 10.019 0 0 1-2.457 2.549z"/>
           </svg>
         </a>
       </div>
-    </section>
+    </template>
   </main>
-  <script src="./app.mjs?v=10" type="module"></script>
+  <script src="./app.mjs?v=11" type="module"></script>
 </body>
 </html>

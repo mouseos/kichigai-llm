@@ -1,10 +1,12 @@
 :root {
   color-scheme: light;
-  --paper: #f6f4ec;
-  --ink: #24251e;
-  --quiet: #626354;
-  --rule: #b4b3a5;
-  --accent: #923b2b;
+  --paper: #dbe9f2;
+  --ink: #152c35;
+  --quiet: #3c5361;
+  --rule: #aec3ce;
+  --user: #bdf1aa;
+  --reply: #fffef9;
+  --accent: #233f4c;
   font-family: system-ui, sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -14,110 +16,160 @@
 body { margin: 0; }
 
 main {
-  width: min(100% - 2.5rem, 37rem);
-  margin: clamp(3rem, 12vh, 8rem) auto 3rem;
+  width: min(100% - 2.5rem, 42rem);
+  height: calc(100vh - 2rem);
+  height: calc(100dvh - 2rem);
+  min-height: 22rem;
+  margin: 1rem auto;
+  display: grid;
+  grid-template-rows: auto minmax(7rem, 1fr) auto auto;
 }
+
+header { border-bottom: 1px solid var(--rule); padding: .25rem 0 .55rem; }
 
 h1 {
   margin: 0;
-  font: 700 clamp(1.95rem, 7vw, 3.45rem)/1.13 "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
-  letter-spacing: -.065em;
+  font-size: clamp(1.15rem, 4.4vw, 1.55rem);
+  line-height: 1.2;
 }
 
 .tagline {
-  margin: .5rem 0 1.25rem;
+  margin: .23rem 0 .55rem;
   color: var(--quiet);
-  font-size: .86rem;
+  font-size: .76rem;
 }
 
 .model-picker {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .45rem .65rem;
-  margin: 0 0 .9rem;
+  color: var(--quiet);
+  gap: .35rem .55rem;
+  font-size: .78rem;
 }
+
 .model-picker select {
   min-height: 44px;
   max-width: 100%;
   border: 1px solid var(--rule);
-  border-radius: 0;
+  border-radius: 5px;
   padding: .3rem .42rem;
   color: var(--ink);
   background: transparent;
-  font: .86rem ui-monospace, monospace;
-}
-#speed { font: .86rem ui-monospace, monospace; color: var(--quiet); }
-
-label {
-  display: block;
-  margin: 0 0 .5rem;
-  color: var(--quiet);
-  font-size: .8rem;
-  font-weight: 650;
+  font: .82rem ui-monospace, monospace;
 }
 
-.input-row {
+#conversation {
+  overflow: auto;
+  overscroll-behavior-y: contain;
+}
+#messages {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: .45rem;
+  gap: 1rem;
+  margin: 0;
+  padding: 1rem .5rem 1.15rem .1rem;
+  list-style: none;
 }
+
+.message { display: flex; align-items: flex-start; gap: .6rem; }
+.message.user { justify-content: flex-end; }
+.avatar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  margin-top: .1rem;
+  border-radius: 50%;
+  background: var(--reply);
+  font-size: 1.35rem;
+}
+.bubble {
+  position: relative;
+  min-width: 0;
+  max-width: min(85%, 32rem);
+  border-radius: .9rem;
+  background: var(--reply);
+  padding: .6rem .85rem;
+}
+.bubble::before {
+  position: absolute;
+  top: .45rem;
+  left: -.34rem;
+  width: .56rem;
+  height: .66rem;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 24%, 100% 100%);
+  content: "";
+}
+.user .bubble { background: var(--user); }
+.user .bubble::before { left: auto; right: -.34rem; transform: scaleX(-1); }
+.message-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.48; }
+
+.reply-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .45rem;
+  margin-top: .18rem;
+}
+.speed { font: .73rem ui-monospace, monospace; color: var(--quiet); }
+.share {
+  display: grid;
+  margin-inline-start: auto;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: #0874a4;
+}
+.share:hover { color: #064f73; }
+.share svg { fill: currentColor; width: 18px; height: 18px; }
+
+#generator { border-top: 1px solid var(--rule); padding-top: .65rem; }
+.input-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; }
 
 input, button {
   min-height: 46px;
   border: 1px solid var(--rule);
-  border-radius: 0;
+  border-radius: 6px;
   padding: .55rem .8rem;
   font: inherit;
   color: inherit;
   background: transparent;
 }
 
-input { min-width: 0; background: #fbfaf5; }
+input { min-width: 0; background: var(--reply); }
 input::placeholder { color: #6c6d61; }
 button { white-space: nowrap; cursor: pointer; }
-button:hover:not(:disabled) { border-color: var(--ink); }
 button:disabled { opacity: .65; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 #generate {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fffaf3;
+  color: #fff;
   font-weight: 700;
 }
 
 #status {
   min-height: 1.3em;
-  margin: .55rem 0 .45rem;
+  margin: .35rem 0 0;
   color: var(--quiet);
-  font-size: .8rem;
+  font-size: .78rem;
 }
 
-.result { border-top: 1px solid var(--rule); }
-#result {
-  min-height: 3.3em;
-  margin: 1rem 0 .65rem;
-  font: 600 clamp(1.4rem, 4.5vw, 2.05rem)/1.5 "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.result-actions { display: flex; align-items: center; gap: .65rem; }
-#share {
-  display: grid;
-  margin-inline-start: auto;
-  place-items: center;
-  min-width: 46px;
-  min-height: 46px;
-  border: 1px solid var(--rule);
-  color: #0874a4;
-}
-#share[hidden] { display: none; }
-#share:hover { border-color: currentColor; }
-#share svg { fill: currentColor; }
-
-@media (max-width: 350px) {
-  main { width: calc(100% - 1.5rem); }
-  input, button { padding-inline: .5rem; }
+@media (max-width: 420px) {
+  main { width: calc(100% - 1.4rem); margin: .65rem auto; height: calc(100dvh - 1.3rem); }
+  .bubble { max-width: calc(100% - 3rem); }
+  input, button { padding-inline: .55rem; }
 }
