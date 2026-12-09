@@ -102,7 +102,7 @@ form.addEventListener("submit", async event => {
     status.textContent = text.trim() ? "" : "返事が空でした。もう一度どうぞ。";
     if (text.trim()) {
       const intent = new URL("https://twitter.com/intent/tweet");
-      intent.searchParams.set("text", text);
+      intent.searchParams.set("text", `変な言葉メーカーに一言送ったら、こう返ってきた。\n\n「${text.trim()}」\n\nあなたには何が返ってくる？`);
       intent.searchParams.set("url", pageURL);
       shareButton.href = intent.href;
       showSpeed(text, elapsed, id);
