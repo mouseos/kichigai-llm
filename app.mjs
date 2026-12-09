@@ -1,6 +1,7 @@
 import { chatPrompt, generateMondon, loadMondon } from "./runtime.mjs";
 import { loadTokenCounter } from "./token-count.mjs";
 import { defaultModel, models } from "./models.mjs";
+import { twitterShare } from "./share.mjs";
 
 const form = document.querySelector("#generator");
 const input = document.querySelector("#theme");
@@ -91,8 +92,10 @@ form.addEventListener("submit", async event => {
   try {
     const started = performance.now();
     let text = "";
+    let sent = "";
     for (let attempt = 0; attempt < 4 && !text.trim(); ++attempt) {
-      const prompt = chatPrompt(theme || casual[random() % casual.length]);
+      sent = theme || casual[random() % casual.length];
+      const prompt = chatPrompt(sent);
       const result = generateMondon(model, prompt, { seed: random(), temperature: 0.8, limit: 96 });
       text = result.text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g, "");
     }
@@ -101,10 +104,7 @@ form.addEventListener("submit", async event => {
     shareButton.hidden = !text.trim();
     status.textContent = text.trim() ? "" : "返事が空でした。もう一度どうぞ。";
     if (text.trim()) {
-      const intent = new URL("https://twitter.com/intent/tweet");
-      intent.searchParams.set("text", `世界最速キチガイAIに一言送ったら、こう返ってきた。\n\n「${text.trim()}」\n\nあなたには何が返ってくる？\n#変な言葉メーカー`);
-      intent.searchParams.set("url", pageURL);
-      shareButton.href = intent.href;
+      shareButton.href = twitterShare(sent, text.trim(), pageURL).href;
       showSpeed(text, elapsed, id);
     }
   } catch {
