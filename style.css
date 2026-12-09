@@ -19,9 +19,35 @@ main {
 }
 
 h1 {
-  margin: 0 0 2.1rem;
+  margin: 0;
   font: 700 clamp(1.95rem, 7vw, 3.45rem)/1.13 "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
   letter-spacing: -.065em;
+}
+
+.tagline {
+  margin: .5rem 0 1.25rem;
+  color: var(--quiet);
+  font-size: .86rem;
+}
+
+.model-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin: 0 0 .9rem;
+}
+.model-name, #speed { font: .86rem ui-monospace, monospace; color: var(--quiet); }
+.model-row .precision { display: flex; align-items: center; gap: .45rem; margin: 0; }
+.precision select {
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  padding: .3rem;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
 }
 
 label {
@@ -78,8 +104,19 @@ button:disabled { opacity: .65; cursor: default; }
   overflow-wrap: anywhere;
 }
 
-.result-actions { display: flex; justify-content: flex-end; }
-#share { font-size: .86rem; }
+.result-actions { display: flex; align-items: center; gap: .65rem; }
+#share {
+  display: grid;
+  margin-inline-start: auto;
+  place-items: center;
+  min-width: 46px;
+  min-height: 46px;
+  border: 1px solid var(--rule);
+  color: #0874a4;
+}
+#share[hidden] { display: none; }
+#share:hover { border-color: currentColor; }
+#share svg { fill: currentColor; }
 
 @media (max-width: 350px) {
   main { width: calc(100% - 1.5rem); }
