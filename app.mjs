@@ -1,7 +1,7 @@
 import { chatPrompt, generateMondon, loadMondon } from "./runtime.mjs";
 import { loadTokenCounter } from "./token-count.mjs";
 import { defaultModel, models } from "./models.mjs";
-import { twitterShare } from "./share.mjs";
+import { twitterShare } from "./share.mjs?v=2";
 
 const form = document.querySelector("#generator");
 const input = document.querySelector("#theme");

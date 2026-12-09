@@ -8,7 +8,7 @@ function graphemes(text) {
 
 export function twitterShare(input, output, pageURL) {
   const draft = (sent, reply) =>
-    `世界最速キチガイAIに「${sent}」と送ったら、\n「${reply}」って返ってきた。\n\nあなたには何が返ってくる？\n#変な言葉メーカー`;
+    [`私：${sent}`, `キチガイAI：${reply}🤪`, "", "#変な言葉メーカー"].join("\n");
   const withinLimit = text => parseTweet(`${text}\n${pageURL}`).weightedLength <= 280;
   let text = draft(input, output);
   if (!withinLimit(text)) {
