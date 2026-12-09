@@ -1,15 +1,15 @@
 import { chatPrompt, generateMondon, loadMondon } from "./runtime.mjs";
 import { loadTokenCounter } from "./token-count.mjs";
+import { defaultModel, models } from "./models.mjs";
 
 const form = document.querySelector("#generator");
 const input = document.querySelector("#theme");
 const generateButton = document.querySelector("#generate");
 const shareButton = document.querySelector("#share");
-const precision = document.querySelector("#precision");
+const modelPicker = document.querySelector("#model");
 const speed = document.querySelector("#speed");
 const status = document.querySelector("#status");
 const output = document.querySelector("#result");
-const modelBase = "./model/kichigai-0.0045B";
 const casual = ["こんにちは", "おはよう", "元気？", "うん", "ありがとう", "またね"];
 const pageURL = new URL("./", location.href).href;
 const random = () => crypto.getRandomValues(new Uint32Array(1))[0];
@@ -18,6 +18,9 @@ let loadId = 0;
 let outputId = 0;
 let tokenization;
 
+for (const name of models.keys()) modelPicker.add(new Option(name, name));
+modelPicker.value = defaultModel;
+
 async function read(url, encoding) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`読み込みに失敗しました (${response.status})`);
@@ -25,7 +28,8 @@ async function read(url, encoding) {
 }
 
 async function initialize() {
-  const selected = precision.value;
+  const selected = modelPicker.value;
+  const files = models.get(selected);
   const id = ++loadId;
   ++outputId;
   model = null;
@@ -36,9 +40,9 @@ async function initialize() {
   status.textContent = `${selected}を読み込み中…`;
   try {
     const [wasm, weights, layout] = await Promise.all([
-      read(`${modelBase}.wasm`, "arrayBuffer"),
-      read(`${modelBase}-${selected}.bin`, "arrayBuffer"),
-      selected === "F32" ? null : read(`${modelBase}-${selected}.json`, "json"),
+      read(files.wasm, "arrayBuffer"),
+      read(files.weights, "arrayBuffer"),
+      files.layout ? read(files.layout, "json") : null,
     ]);
     if (id !== loadId) return;
     const loaded = await loadMondon(wasm, new Uint8Array(weights), layout);
@@ -67,7 +71,7 @@ function showSpeed(text, elapsed, id) {
   });
 }
 
-precision.addEventListener("change", initialize);
+modelPicker.addEventListener("change", initialize);
 input.addEventListener("input", () => {
   generateButton.textContent = input.value.trim() ? "生成する" : "ランダム生成";
 });
@@ -78,7 +82,7 @@ form.addEventListener("submit", async event => {
   const id = ++outputId;
   const theme = input.value.trim();
   generateButton.disabled = true;
-  precision.disabled = true;
+  modelPicker.disabled = true;
   shareButton.hidden = true;
   speed.textContent = "";
   status.textContent = "生成中…";
@@ -108,7 +112,7 @@ form.addEventListener("submit", async event => {
     status.textContent = "生成できませんでした。もう一度お試しください。";
   } finally {
     generateButton.disabled = false;
-    precision.disabled = false;
+    modelPicker.disabled = false;
   }
 });
 
